@@ -80,6 +80,26 @@ def render(viewpoint_camera, pc : GaussianModel, pipe, bg_color : torch.Tensor, 
             shs = pc.get_features
     else:
         colors_precomp = override_color
+
+    # copy in the original implementation
+    '''
+    world_view_transform = viewpoint_camera.world_view_transform.transpose(0, 1)
+    R = world_view_transform[:3, :3]
+    T = world_view_transform[:3, 3] / scene_extent
+    W, H = viewpoint_camera.image_width, viewpoint_camera.image_height
+    fx = W / (2 * math.tan(viewpoint_camera.FoVx / 2))
+    fy = H / (2 * math.tan(viewpoint_camera.FoVy / 2))
+    K = torch.tensor([fx / W, fy / H], device=R.device)
+    camera_params = torch.cat([R.flatten(), T, K], dim=0).unsqueeze(0)
+    camera_feature = pc.camera_mlp(camera_params)
+
+
+    p=pc.mlp3(pc.get_xyz)
+    p=F.normalize(p,dim=-1)
+    x=pc.mlp2(pc._language_feature)
+    g=pc.cross_attention(x,p,t_token)
+    g = g + camera_feature
+    '''
         
     world_view_transform = viewpoint_camera.world_view_transform
     R = world_view_transform[:3, :3]  # [3, 3] index of 0-2 for both colume and row, represent coordinate change
